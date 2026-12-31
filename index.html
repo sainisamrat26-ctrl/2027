@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year, 2027</title>
+<meta name="claude:search" content="A free, personalized New Year’s card maker: step through entering someone’s name, your wishes for their year, your promises, a toast, and a few photos, then watch it all play back as an animated reveal under drifting lanterns and fireworks. No payment or account needed. Similar to a digital love letter or anniversary slideshow for New Year’s.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --ink-top:#190f2b;--ink-bottom:#3a1330;--paper:#fbeee1;
+  --paper-dim:rgba(251,238,225,.58);--gold:#f0b429;--ember:#ff6f59;
+  --rule:rgba(251,238,225,.28);
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--ink-top:#190f2b;--ink-bottom:#3a1330;--paper:#fbeee1;--paper-dim:rgba(251,238,225,.58);--gold:#f0b429;--ember:#ff6f59;--rule:rgba(251,238,225,.28);}
+}
+:root[data-theme="dark"]{--ink-top:#190f2b;--ink-bottom:#3a1330;--paper:#fbeee1;--paper-dim:rgba(251,238,225,.58);--gold:#f0b429;--ember:#ff6f59;--rule:rgba(251,238,225,.28);}
+*,*::before,*::after{box-sizing:inherit;}
+html,body{margin:0;min-height:100%;background:var(--ink-top);}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--paper);}
+
+#app{position:relative;min-height:100dvh;overflow:hidden;
+  background:linear-gradient(180deg,var(--ink-top) 0%,var(--ink-bottom) 100%);}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.lantern{position:absolute;bottom:-12%;font-size:1.7rem;text-shadow:0 0 16px rgba(255,180,80,.65);
+  animation:float linear infinite;}
+@keyframes float{
+  0%{transform:translate(0,0) rotate(-4deg);opacity:0;}
+  8%{opacity:.85;}
+  50%{transform:translate(10px,-55dvh) rotate(4deg);}
+  92%{opacity:.85;}
+  100%{transform:translate(-8px,-112dvh) rotate(-4deg);opacity:0;}
+}
+.firework{position:absolute;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,hsl(var(--hue,330) 90% 72%) 0%,hsl(var(--hue,330) 90% 60% / .45) 42%,transparent 70%);
+  animation:burst ease-out infinite;}
+@keyframes burst{
+  0%,100%{transform:scale(0);opacity:0;}
+  8%{opacity:1;}
+  32%{transform:scale(9);opacity:.75;}
+  58%{transform:scale(13);opacity:0;}
+}
+@media (prefers-reduced-motion:reduce){
+  .lantern{animation:none;opacity:.5;}
+  .firework{display:none;}
+}
+
+.dots{display:flex;gap:6px;justify-content:center;padding:env(safe-area-inset-top,0px) 0 0;
+  position:relative;z-index:1;margin-top:18px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--rule);transition:background .3s,transform .3s;}
+.dot.active{background:var(--gold);transform:scale(1.4);}
+
+#wizard{position:relative;z-index:1;min-height:100dvh;}
+.brand{text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;
+  font-size:.85rem;color:var(--paper-dim);margin:10px 0 0;}
+.steps{position:relative;max-width:420px;margin:0 auto;padding:22px 26px 130px;}
+.step{display:none;flex-direction:column;gap:14px;animation:stepIn .4s ease;}
+.step.active{display:flex;}
+@keyframes stepIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.step h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:1.6rem;margin:8px 0 2px;}
+.step input[type=text]{background:rgba(255,255,255,.07);border:1px solid var(--rule);border-radius:10px;
+  padding:13px 14px;color:var(--paper);font-size:1rem;font-family:inherit;outline:none;width:100%;}
+.step input[type=text]:focus{border-color:var(--gold);}
+.step input[type=text]::placeholder{color:var(--paper-dim);}
+.hint{font-size:.8rem;color:var(--paper-dim);font-style:italic;text-align:center;margin:6px 0 0;}
+
+.photos{display:flex;justify-content:center;padding:10px 0 4px;}
+.photo{--r:0deg;width:30%;max-width:92px;padding:6px 6px 16px;margin:0 -8px;
+  background:#fdf6ec;border-radius:2px;box-shadow:0 10px 22px rgba(0,0,0,.4);
+  transform:rotate(var(--r));cursor:pointer;display:block;animation:stepIn .5s ease backwards;}
+.photo:nth-child(2){transform:rotate(var(--r)) translateY(-10px);z-index:1;}
+.photo-inner{aspect-ratio:1/1.05;background:#e9dfcd center/cover no-repeat;
+  display:flex;align-items:center;justify-content:center;color:#b2a082;font-size:1.3rem;}
+.photo.filled .plus{display:none;}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;gap:10px;justify-content:center;
+  padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(0deg,var(--ink-bottom) 45%,transparent);}
+.nav button,.revControls button{border:none;border-radius:999px;padding:13px 26px;
+  font-family:Inter,sans-serif;font-weight:600;font-size:.95rem;}
+#back{background:rgba(255,255,255,.1);color:var(--paper);}
+#next,#download{background:var(--ember);color:#2a0d08;}
+.nav button:disabled{opacity:.4;}
+
+#reveal{position:relative;z-index:1;min-height:100dvh;}
+.scenes{position:relative;min-height:calc(100dvh - 40px);}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 30px;opacity:0;pointer-events:none;transition:opacity .7s ease;}
+.scene.active{opacity:1;pointer-events:auto;}
+.scene h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:2.2rem;line-height:1.28;margin:0;}
+.scene h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-style:italic;
+  font-size:1.05rem;color:var(--gold);margin:0 0 20px;}
+.scene .line{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.4rem;margin:0 0 12px;opacity:0;
+  animation:lineIn .6s ease forwards;}
+@keyframes lineIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.scene .toast-mark{font-size:2rem;margin:0 0 14px;}
+.revControls{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  z-index:2;display:flex;gap:10px;justify-content:center;}
+.revControls button:not(#download){background:rgba(255,255,255,.1);color:var(--paper);}
+#status{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom,0px));text-align:center;
+  font-size:.82rem;color:var(--paper-dim);margin:0;z-index:2;padding:0 20px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sky" aria-hidden="true"></div>
+
+  <section id="wizard">
+    <p class="brand">a New Year card, made free, just for you to send</p>
+    <div class="dots" id="wizDots"></div>
+    <div class="steps">
+      <div class="step active" data-step="0">
+        <h1>Who’s this for?</h1>
+        <input id="f-name" type="text" placeholder="Their first name" maxlength="40" aria-label="Their first name">
+        <input id="f-from" type="text" placeholder="Your name" maxlength="40" aria-label="Your name">
+      </div>
+      <div class="step" data-step="1">
+        <h1>A few wishes for their year</h1>
+        <input class="wish" type="text" placeholder="Health and happiness" maxlength="60" aria-label="Wish one">
+        <input class="wish" type="text" placeholder="Courage for new things" maxlength="60" aria-label="Wish two">
+        <input class="wish" type="text" placeholder="Love that keeps growing" maxlength="60" aria-label="Wish three">
+      </div>
+      <div class="step" data-step="2">
+        <h1>Promises, and a toast</h1>
+        <input class="promise" type="text" placeholder="To listen more" maxlength="60" aria-label="Promise one">
+        <input class="promise" type="text" placeholder="To show up, always" maxlength="60" aria-label="Promise two">
+        <input class="promise" type="text" placeholder="To choose you, every day" maxlength="60" aria-label="Promise three">
+        <input id="f-toast" type="text" placeholder="Raise a glass to…" maxlength="80" aria-label="Your toast">
+      </div>
+      <div class="step" data-step="3">
+        <h1>A few of your moments</h1>
+        <div class="photos">
+          <label class="photo" style="--r:-7deg"><div class="photo-inner"><span class="plus">+</span></div><input type="file" accept="image/*" hidden></label>
+          <label class="photo" style="--r:5deg"><div class="photo-inner"><span class="plus">+</span></div><input type="file" accept="image/*" hidden></label>
+          <label class="photo" style="--r:-3deg"><div class="photo-inner"><span class="plus">+</span></div><input type="file" accept="image/*" hidden></label>
+        </div>
+        <p class="hint">optional — you can skip this</p>
+      </div>
+    </div>
+    <div class="nav">
+      <button id="back" type="button">Back</button>
+      <button id="next" type="button">Next</button>
+    </div>
+  </section>
+
+  <section id="reveal" hidden>
+    <div class="dots" id="revDots"></div>
+    <div class="scenes" id="scenes"></div>
+    <div class="revControls" id="revControls" hidden>
+      <button id="editBtn" type="button">Edit</button>
+      <button id="replay" type="button">Replay</button>
+      <button id="download" type="button">Download</button>
+    </div>
+  </section>
+</div>
+<p id="status" aria-live="polite"></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function(){
+  var sky = document.querySelector('.sky');
+  for (var i=0;i<5;i++){
+    var l=document.createElement('div'); l.className='lantern'; l.textContent='🏮';
+    l.style.left=(6+Math.random()*88)+'%';
+    l.style.animationDuration=(16+Math.random()*10)+'s';
+    l.style.animationDelay=(Math.random()*16)+'s';
+    sky.appendChild(l);
+  }
+  for (var j=0;j<4;j++){
+    var f=document.createElement('div'); f.className='firework';
+    f.style.left=(8+Math.random()*82)+'%'; f.style.top=(6+Math.random()*32)+'%';
+    f.style.animationDuration=(4.5+Math.random()*2)+'s';
+    f.style.animationDelay=(Math.random()*6)+'s';
+    f.style.setProperty('--hue', Math.floor(Math.random()*360));
+    sky.appendChild(f);
+  }
+
+  function escapeHtml(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+  // ---- wizard ----
+  var steps = Array.from(document.querySelectorAll('.step'));
+  var wizDots = document.getElementById('wizDots');
+  steps.forEach(function(){ var d=document.createElement('div'); d.className='dot'; wizDots.appendChild(d); });
+  var cur = 0;
+  function showStep(i){
+    steps.forEach(function(s,idx){ s.classList.toggle('active', idx===i); });
+    Array.from(wizDots.children).forEach(function(d,idx){ d.classList.toggle('active', idx===i); });
+    document.getElementById('back').disabled = i===0;
+    document.getElementById('next').textContent = i===steps.length-1 ? 'See your card' : 'Next';
+    cur = i;
+  }
+  showStep(0);
+  document.getElementById('back').addEventListener('click', function(){ if(cur>0) showStep(cur-1); });
+  document.getElementById('next').addEventListener('click', function(){
+    if (cur < steps.length-1){ showStep(cur+1); } else { startReveal(); }
+  });
+
+  document.querySelectorAll('#wizard .photo input').forEach(function(input){
+    input.addEventListener('change', function(e){
+      var file = e.target.files && e.target.files[0];
+      if(!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        var label = input.closest('.photo');
+        label.querySelector('.photo-inner').style.backgroundImage = 'url(' + ev.target.result + ')';
+        label.dataset.src = ev.target.result;
+        label.classList.add('filled');
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  // ---- reveal ----
+  var wizSection = document.getElementById('wizard');
+  var revSection = document.getElementById('reveal');
+  var scenesEl = document.getElementById('scenes');
+  var revDots = document.getElementById('revDots');
+  var revControls = document.getElementById('revControls');
+  var statusEl = document.getElementById('status');
+  var timer = null, revIdx = 0, sceneCount = 0;
+
+  function val(sel){ return document.querySelector(sel).value.trim(); }
+  function collect(){
+    var wishes = Array.from(document.querySelectorAll('.wish')).map(function(i){return i.value.trim();}).filter(Boolean);
+    var promises = Array.from(document.querySelectorAll('.promise')).map(function(i){return i.value.trim();}).filter(Boolean);
+    var photos = Array.from(document.querySelectorAll('#wizard .photo')).map(function(p){return p.dataset.src||null;}).filter(Boolean);
+    return { name: val('#f-name') || 'you', from: val('#f-from'), wishes: wishes, promises: promises, toast: val('#f-toast'), photos: photos };
+  }
+  function sceneDiv(cls, html){ var d=document.createElement('div'); d.className='scene '+cls; d.innerHTML=html; return d; }
+  function linesHTML(arr){
+    return arr.map(function(t,i){ return '<p class="line" style="animation-delay:'+(i*0.5)+'s">'+escapeHtml(t)+'</p>'; }).join('');
+  }
+
+  function buildScenes(data){
+    scenesEl.innerHTML='';
+    var list=[];
+    list.push(sceneDiv('title','<h1>Happy New Year, '+escapeHtml(data.name)+'</h1>'+
+      (data.from?'<p class="line" style="animation-delay:.4s">from '+escapeHtml(data.from)+'</p>':'')));
+    if(data.wishes.length) list.push(sceneDiv('','<h2>a few wishes for your year</h2>'+linesHTML(data.wishes)));
+    if(data.promises.length) list.push(sceneDiv('','<h2>and what I promise you</h2>'+linesHTML(data.promises)));
+    if(data.toast) list.push(sceneDiv('','<p class="toast-mark">🥂</p><p class="line">'+escapeHtml(data.toast)+'</p>'));
+    if(data.photos.length){
+      var rs=[-7,5,-3];
+      var ph = '<div class="photos">'+data.photos.map(function(src,i){
+        return '<div class="photo" style="--r:'+rs[i%3]+'deg;animation-delay:'+(i*.4)+'s"><div class="photo-inner" style="background-image:url('+src+')"></div></div>';
+      }).join('')+'</div>';
+      list.push(sceneDiv('','<h2>a few of our moments</h2>'+ph));
+    }
+    list.push(sceneDiv('finale','<h1>'+escapeHtml(data.name)+', here’s to 2027</h1>'));
+    list.forEach(function(s){ scenesEl.appendChild(s); });
+    sceneCount = list.length;
+    revDots.innerHTML='';
+    list.forEach(function(_,i){
+      var d=document.createElement('div'); d.className='dot';
+      d.addEventListener('click', function(){ goTo(i, true); });
+      revDots.appendChild(d);
+    });
+  }
+
+  function goTo(i, manual){
+    Array.from(scenesEl.children).forEach(function(s,idx){ s.classList.toggle('active', idx===i); });
+    Array.from(revDots.children).forEach(function(d,idx){ d.classList.toggle('active', idx===i); });
+    revControls.hidden = i !== sceneCount-1;
+    revIdx = i;
+    if (manual) restartTimer();
+  }
+  function restartTimer(){
+    clearTimeout(timer);
+    if (revIdx < sceneCount-1){ timer = setTimeout(function(){ goTo(revIdx+1); }, 4200); }
+  }
+  function startReveal(){
+    buildScenes(collect());
+    wizSection.hidden = true; revSection.hidden = false;
+    goTo(0); restartTimer();
+  }
+
+  document.getElementById('replay').addEventListener('click', function(){ goTo(0); restartTimer(); });
+  document.getElementById('editBtn').addEventListener('click', function(){
+    clearTimeout(timer); revSection.hidden = true; wizSection.hidden = false;
+  });
+
+  document.getElementById('download').addEventListener('click', async function(){
+    statusEl.textContent = '';
+    if (typeof html2canvas !== 'function'){ statusEl.textContent = "Couldn’t load the image tool — try again."; return; }
+    var finale = scenesEl.querySelector('.scene.finale');
+    try{
+      var canvas = await html2canvas(finale, { backgroundColor: '#190f2b', useCORS: true, scale: 2 });
+      var blob = await new Promise(function(res){ canvas.toBlob(res, 'image/png'); });
+      if (!blob) throw { code: 'bad_request' };
+      var downloads = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null;
+      if (!downloads){ statusEl.textContent = "Downloads aren’t available in this view — try opening the card in claude.ai."; }
+      else { await downloads.save({ filename: 'happy-2027.png', data: blob }); }
+    } catch(err){
+      if (!(err && err.code === 'declined')) statusEl.textContent = "Couldn’t save the image — try again.";
+    }
+  });
+})();
+</script>
+</body>
+</html>
